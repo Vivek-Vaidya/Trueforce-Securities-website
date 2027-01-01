@@ -174,16 +174,61 @@ footer .about{font-size:13px;color:var(--muted);line-height:1.7;margin-top:14px;
 
 /* Leadership Team Photos */
 #team .av {
+  width: 168px;
+  height: 168px;
+  margin: 0 auto 20px;
+  padding: 4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+  display: block;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+}
+
+#team .av-in {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--bg3);
 }
 
 #team .av img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 50%;
   display: block;
+  transition: transform .35s ease;
+}
+
+#team .av img.pos-ajit {
+  object-position: 50% 0%;
+  transform: scale(1.48);
+  transform-origin: 48% 0%;
+  filter: contrast(1.03) saturate(1.02);
+}
+
+#team .av img.pos-ramesh {
+  object-position: 50% 25%;
+  transform: scale(1.75);
+  transform-origin: 40% 21%;
+  filter: contrast(1.05) saturate(1.06) brightness(1.02);
+}
+
+#team .team h3 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+#team .team .role {
+  font-size: 13px;
+  letter-spacing: 1.8px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 640px) {
+  #team .av {
+    width: 148px;
+    height: 148px;
+  }
 }

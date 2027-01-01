@@ -1,37 +1,50 @@
 const $=s=>document.querySelector(s), PH='917385629397';
 /* Theme */
 const root=document.documentElement;
-function setTheme(t){root.dataset.theme=t;$('#ti').textContent=t==='dark'?'☀️':'🌙';$('#tl').textContent=t==='dark'?'LIGHT':'DARK';try{localStorage.setItem('tf-theme',t)}catch(e){}}
+function setTheme(t){root.dataset.theme=t;if($('#ti'))$('#ti').textContent=t==='dark'?'☀️':'🌙';if($('#tl'))$('#tl').textContent=t==='dark'?'LIGHT':'DARK';try{localStorage.setItem('tf-theme',t)}catch(e){}}
 let saved=null;try{saved=localStorage.getItem('tf-theme')}catch(e){}
-setTheme('light');
-$('#theme').onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
+setTheme(saved==='dark'?'dark':'light');
+if($('#theme'))$('#theme').onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
 /* Mobile menu */
-$('#burger').onclick=()=>$('#links').classList.toggle('on');
-$('#links').onclick=e=>{if(e.target.tagName==='A')$('#links').classList.remove('on')};
+if($('#burger')&&$('#links')){$('#burger').onclick=()=>$('#links').classList.toggle('on');
+$('#links').onclick=e=>{if(e.target.tagName==='A')$('#links').classList.remove('on')};}
 /* Toast */
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3200)}
+function toast(m){const t=$('#toast');if(!t)return;t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3200)}
 /* Lightbox */
 const imgs=[...document.querySelectorAll('#gal img')];let cur=0;
-function show(i){cur=(i+imgs.length)%imgs.length;$('#li').src=imgs[cur].src;$('#li').alt=imgs[cur].alt;$('#lb').classList.add('on')}
-imgs.forEach((im,i)=>im.parentElement.onclick=()=>show(i));
-$('#lx').onclick=()=>$('#lb').classList.remove('on');$('#lp').onclick=()=>show(cur-1);$('#ln').onclick=()=>show(cur+1);
-$('#lb').onclick=e=>{if(e.target.id==='lb')$('#lb').classList.remove('on')};
-document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='Escape')$('#lb').classList.remove('on');if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+function show(i){if(!imgs.length||!$('#lb'))return;cur=(i+imgs.length)%imgs.length;$('#li').src=imgs[cur].src;$('#li').alt=imgs[cur].alt;$('#lb').classList.add('on')}
+if(imgs.length&&$('#lb')){
+ imgs.forEach((im,i)=>im.parentElement.onclick=()=>show(i));
+ if($('#lx'))$('#lx').onclick=()=>$('#lb').classList.remove('on');
+ if($('#lp'))$('#lp').onclick=()=>show(cur-1);
+ if($('#ln'))$('#ln').onclick=()=>show(cur+1);
+ $('#lb').onclick=e=>{if(e.target.id==='lb')$('#lb').classList.remove('on')};
+ document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='Escape')$('#lb').classList.remove('on');if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+}
 /* Quote form -> WhatsApp */
-$('#qsend').onclick=()=>{
- const v=id=>$('#'+id).value.trim();
+if($('#qsend'))$('#qsend').onclick=()=>{
+ const v=id=>($('#'+id)?.value||'').trim();
  if(!v('qn')||!v('qp')||!v('qs')){toast('Please fill name, mobile number and service.');(!v('qn')?$('#qn'):!v('qp')?$('#qp'):$('#qs')).focus();return}
- const msg=`Hello True Force, I'd like a security quote.\nName: ${v('qn')}\nPhone: ${v('qp')}\nEmail: ${v('qe')||'-'}\nService: ${v('qs')}\nZone: ${v('qz')||'-'}\nDetails: ${v('qm')||'-'}`;
+ if(v('qp').replace(/\D/g,'').length<10){toast('Please enter a valid mobile number.');$('#qp').focus();return}
+ if(v('qe')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('qe'))){toast('Please enter a valid email address.');$('#qe').focus();return}
+ const msg=`Hello True Force, I'd like a security quote.\nName: ${v('qn').slice(0,100)}\nPhone: ${v('qp').slice(0,20)}\nEmail: ${(v('qe')||'-').slice(0,120)}\nService: ${v('qs').slice(0,100)}\nZone: ${(v('qz')||'-').slice(0,100)}\nDetails: ${(v('qm')||'-').slice(0,500)}`;
  const url=`https://wa.me/${PH}?text=${encodeURIComponent(msg)}`;
- const w=window.open(url,'_blank');
- $('#qnote').innerHTML=w?'Opening WhatsApp with your details…':`If WhatsApp did not open, <a target="_blank" rel="noopener" href="${url}" style="color:var(--gold)">tap here to send your inquiry</a>.`;
+ window.open(url,'_blank','noopener,noreferrer');
+ const qnote=$('#qnote');
+ if(qnote){
+  qnote.textContent='Opening WhatsApp with your details. If it did not open, ';
+  const link=document.createElement('a');
+  link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.color='var(--gold)';link.textContent='tap here to send your inquiry';
+  qnote.appendChild(link);qnote.appendChild(document.createTextNode('.'));
+ }
  toast('Opening WhatsApp…')};
 /* Google map: live embed when the page is opened normally; static card when shown inside a preview pane that blocks embeds */
 (function(){
+ if(!$('#gmap')||!$('#poster'))return;
  let top=false;try{top=window.top===window.self}catch(e){top=false}
  if(!top)return;
  const f=document.createElement('iframe');
- f.src="https://www.google.com/maps?q=Oxy+Primo,+Bakori+Phata,+Wagholi,+Pune+412207&z=16&hl=en&output=embed";f.title="True Force head office on Google Maps";f.allowFullscreen=true;f.referrerPolicy="no-referrer-when-downgrade";f.loading="lazy";
+ f.src="https://www.google.com/maps?q=Oxy+Primo,+Bakori+Phata,+Wagholi,+Pune+412207&z=16&hl=en&output=embed";f.title="True Force head office on Google Maps";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";f.loading="lazy";
  $('#gmap').appendChild(f);$('#poster').style.display='none';
 })();
 
@@ -65,7 +78,9 @@ function clearChips(){msgs.querySelectorAll('.chips').forEach(x=>x.remove())}
 function mkChip(x,fn){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=x;b.onclick=fn;return b}
 function chips(l){clearChips();const w=document.createElement('div');w.className='chips';l.forEach(x=>w.appendChild(mkChip(x,()=>ask(x))));msgs.appendChild(w);scrollDown()}
 function actions(){const w=document.createElement('div');w.className='act';
- w.innerHTML=`<a class="w" target="_blank" rel="noopener" href="${wa(waText())}">💬 WhatsApp Support</a><a class="c" href="tel:+${PH}">📞 Call Support</a>`;
+ const waLink=document.createElement('a');waLink.className='w';waLink.target='_blank';waLink.rel='noopener noreferrer';waLink.href=wa(waText());waLink.textContent='💬 WhatsApp Support';
+ const callLink=document.createElement('a');callLink.className='c';callLink.href=`tel:+${PH}`;callLink.textContent='📞 Call Support';
+ w.appendChild(waLink);w.appendChild(callLink);
  msgs.appendChild(w);scrollDown()}
 function norm(s){return s.toLowerCase().replace(/[^a-z0-9\u0900-\u097f ]/g,' ').replace(/\s+/g,' ')}
 function match(q){const s=' '+norm(q)+' ';let best=null,sc=0;
@@ -89,14 +104,16 @@ function ask(q){q=(q||'').trim();if(!q||busy)return;clearChips();
  if(/^get a quote$/i.test(q)){add(q,'u');return reply('quote')}
  if(/^talk to team$/i.test(q)){add(q,'u');return reply('talk to team')}
  last=q;add(q,'u');reply(q)}
-function send(){const v=$('#ci').value;$('#ci').value='';ask(v);$('#ci').focus()}
-function openChat(){$('#chat').classList.add('on');$('#tip').style.display='none';$('#fab').textContent='✕';
+function send(){const v=$('#ci').value.slice(0,300);$('#ci').value='';ask(v);$('#ci').focus()}
+function openChat(){$('#chat').classList.add('on');if($('#tip'))$('#tip').style.display='none';$('#fab').textContent='✕';
  if(!opened){opened=true;refreshWa();buildTopics();add("Hi! 👋 I'm True Force's virtual assistant. Ask me anything about our security services, coverage or pricing — or tap a topic below.",'b');chips(QUICK)}
  setTimeout(()=>$('#ci').focus(),100)}
 function closeChat(){$('#chat').classList.remove('on');$('#fab').textContent='💬'}
-$('#fab').onclick=()=>$('#chat').classList.contains('on')?closeChat():openChat();
-$('#cx').onclick=closeChat;
-$('#cr').onclick=()=>{if(!busy)menu('Back at the main menu. What would you like to know?')};
-$('#csend').onclick=send;
-$('#ci').addEventListener('keydown',e=>{if(e.key==='Enter'||e.keyCode===13){e.preventDefault();send()}});
-setTimeout(()=>{$('#tip').style.opacity=0;setTimeout(()=>$('#tip').style.display='none',300)},12000);
+if($('#fab')&&$('#chat')&&msgs&&$('#ci')){
+ $('#fab').onclick=()=>$('#chat').classList.contains('on')?closeChat():openChat();
+ if($('#cx'))$('#cx').onclick=closeChat;
+ if($('#cr'))$('#cr').onclick=()=>{if(!busy)menu('Back at the main menu. What would you like to know?')};
+ if($('#csend'))$('#csend').onclick=send;
+ $('#ci').addEventListener('keydown',e=>{if(e.key==='Enter'||e.keyCode===13){e.preventDefault();send()}});
+}
+if($('#tip'))setTimeout(()=>{$('#tip').style.opacity=0;setTimeout(()=>$('#tip').style.display='none',300)},12000);
